@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets and local env — .env.example is the only env file in git
+.env
+.env.*
+!.env.example
+
+# Amplify generated outputs and local sandbox state
+amplify_outputs.json
+amplify_outputs.ts
+.amplify/
+amplify/.amplify/
+
+# Supabase local state (migrations and seed.sql ARE committed)
+supabase/.temp/
+supabase/.branches/
+
+.DS_Store
+*.log
