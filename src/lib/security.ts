@@ -1,7 +1,7 @@
 import type { Band } from './types';
 
 /**
- * Client-side helpers only. These are convenience/UX guards — the real
+ * Client-side helpers only. These are convenience/UX guards, the real
  * enforcement is server-side (Supabase RPCs in supabase/migrations, and the
  * Amplify report-guard function). A hostile client can bypass everything in
  * this file, so nothing here is trusted by the backend.
@@ -28,7 +28,7 @@ const TEN_MINUTES_MS = 10 * 60 * 1000;
  * Known trade-off (see docs/SECURITY.md): a report queued offline for more
  * than 10 minutes is pulled to now-10min by this rule, so its original age
  * is not fully preserved. That is the spec's anti-spoofing rule winning over
- * offline fidelity — flagged for a product decision, not silently changed.
+ * offline fidelity, flagged for a product decision, not silently changed.
  */
 export function clampTimestamp(input: string | Date | number, now: Date = new Date()): Date {
   const t = input instanceof Date ? input.getTime() : new Date(input).getTime();
