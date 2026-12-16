@@ -1,4 +1,4 @@
-# Clinic Compass — Backends: Supabase preview vs. Amplify submission
+# Clinic Compass backends: Supabase preview vs. Amplify submission
 
 ## Where things stand (16 Dec 2026)
 
@@ -23,7 +23,7 @@ offline queue. Two backends are written, neither is deployed:
 Checked locally on 15 Dec 2026: no `supabase` CLI, no `psql`, no Supabase or
 AWS connector, and no Supabase/AWS credential environment variables (names
 only were inspected, no values). Existing projects (Naija Chop,
-projectbriefing, RemitX) were not touched and must not be reused — Clinic
+projectbriefing, RemitX) were not touched and must not be reused, Clinic
 Compass gets its own project or none.
 
 **Rules caveat, not a rule statement:** the recorded hackathon requirement is
@@ -39,15 +39,15 @@ server now ±10 min, server-set source, 1 report/device/clinic/30 min,
 1 closure flag/device/clinic/3 h), thin own-clinic admin, 7-day signal TTL,
 no slips or patient data anywhere. Detail and residuals: `docs/SECURITY.md`.
 
-## Supabase backend — exact setup (not live until every verify step passes)
+## Supabase backend: exact setup (not live until every verify step passes)
 
 1. **Check the free-project slot first.** In Kelvin's Supabase account, confirm
    a new free project can actually be created. If there is no slot, stop and
-   get Kelvin's decision — do **not** pause, delete, or reuse any existing
+   get Kelvin's decision, do **not** pause, delete, or reuse any existing
    project to make room, and do not reuse Naija Chop / projectbriefing / RemitX.
 2. Only if a slot exists, create a **new** free Supabase project for Clinic
    Compass. Note the region. Any database password is Kelvin's / handled only
-   through a secure flow — never in chat, git, screenshots, or logs.
+   through a secure flow, never in chat, git, screenshots, or logs.
 3. In the SQL editor, run in this order, waiting for success each time:
    1. `supabase/migrations/20261215000000_clinic_compass_schema.sql`
    2. `supabase/seed.sql`
@@ -67,7 +67,7 @@ no slips or patient data anywhere. Detail and residuals: `docs/SECURITY.md`.
    for older projects; prefer the publishable-key variable and never set both
    to different values. **Never** use a service-role key, secret key, or
    database password in the app, a `NEXT_PUBLIC_*` variable, chat, or git.
-6. Redeploy after setting host env vars — `NEXT_PUBLIC_*` values are baked in
+6. Redeploy after setting host env vars, `NEXT_PUBLIC_*` values are baked in
    at build time, so an old deployment does not pick them up.
 7. Verify before trusting it, from the live site and with the publishable key
    only:
@@ -95,16 +95,16 @@ env var, a created project, or a successful SQL paste alone is not a live
 connection.
 
 Free-tier reality: projects pause after inactivity. The bundled fallback
-means a paused preview degrades to demo data instead of dying — but check
+means a paused preview degrades to demo data instead of dying, but check
 it is awake before showing anyone.
 
-## Amplify submission — exact setup (blocked on the day-1 go/no-go)
+## Amplify submission: exact setup (blocked on the day-1 go/no-go)
 
 **First:** verify whether AWS/Amplify requires a payment card or could charge
 Kelvin (zero capital). Stop and decide before any billing step; if it blocks,
 the product pack's backup plan applies and only this layer changes. Also
 recheck the current official hackathon rules (Amplify version expectations,
-AWS Agent Toolkit Amplify skill proof, AI-use disclosure) — AWS docs now
+AWS Agent Toolkit Amplify skill proof, AI-use disclosure), AWS docs now
 point new apps at "Amplify Gen 3", while this code is Gen 2 as specified in
 the product pack, so confirm what the rules actually require before
 deploying.
@@ -115,7 +115,7 @@ Then, in order:
    excluded from the app tsconfig and eslint ignores, so the Next build never needs them; deliberately not added 2026-12-16 - add only with a verified install at deploy time):
    `npm i -D @aws-amplify/backend @aws-amplify/backend-cli aws-cdk-lib constructs`
    and `npm i @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb aws-amplify`.
-2. `npx ampx sandbox` — expect small first-deploy fixes; this code is
+2. `npx ampx sandbox`: expect small first-deploy fixes; this code is
    reviewed, not sandbox-verified. Likely friction points: enum-array
    (`a.ref('Service').array()`), datetime sort keys on GSIs, field-level
    auth on `adminOwner`, and the generated GSI names (the guard uses
@@ -125,8 +125,8 @@ Then, in order:
    their Clinic + OpeningHours rows.
 4. Seed with `scripts/seed-amplify.mjs` (prepared 2026-12-16, **dry-run
    verified only, never run against AWS**). It imports `src/lib/seed.ts`
-   directly — 6 areas, 18 fictional `isDemo` clinics, 126 hours, 24 SEED
-   reports, 0 closures — with deterministic ids, so re-runs overwrite demo
+   directly, 6 areas, 18 fictional `isDemo` clinics, 126 hours, 24 SEED
+   reports, 0 closures, with deterministic ids, so re-runs overwrite demo
    rows only and never touch LIVE/OFFLINE_SYNC reports or flags;
    `--reports-only` refreshes SEED ages without resetting clinic/hours.
    Default is dry run; `--apply` needs the deploy-generated `AREA_TABLE` /
@@ -135,7 +135,7 @@ Then, in order:
 5. Wire the app: add an Amplify adapter beside the Supabase one in
    `src/lib/data.ts` (public reads + `recentSignals` + guarded mutations),
    keeping the demo fallback and the `{ ok, queued }` contract. Do not rip
-   out the fallback for the submission — a live URL that survives a backend
+   out the fallback for the submission, a live URL that survives a backend
    lapse is a judging requirement in spirit.
 6. Live security tests, same list as Supabase step 4, plus: API key cannot
    read `adminOwner`, QueueReport/ClosureFlag models are unreachable from
@@ -147,15 +147,15 @@ Then, in order:
 
 ### Who does what (Amplify)
 
-**Kelvin only — Muse cannot and will not do these:** create/verify his own
+**Kelvin only, Muse cannot and will not do these:** create/verify his own
 AWS account and identity; decide on and enter any payment card if AWS
-requires one (billing/card state is **unverified** as of 2026-12-16 — no
+requires one (billing/card state is **unverified** as of 2026-12-16, no
 account has been checked); accept AWS terms; set a budget/billing alert at
 the smallest amount allowed and check what free-tier plan actually applies;
 approve the IAM/Amplify GitHub connection (Amplify GitHub App authorization
 for the repo) and any IAM role creation the console asks for; enter any
 password, MFA, tax or payout detail. Costs caution: "free tier" is not a
-promise of $0 — allowances, expiry, card requirements and overage charges
+promise of $0, allowances, expiry, card requirements and overage charges
 must be read in his account at deploy time, a budget alert set *before* the
 first deploy, and billing checked after deploy and during judging. Stop
 before any charge he has not explicitly approved. Do not create a second
@@ -170,7 +170,7 @@ adapter beside Supabase keeping the bundled demo fallback, run the live
 authorization/rate-limit tests listed above, and update docs to observed
 reality. Secrets still never go in chat, git or logs.
 
-Audit note (2026-12-16): `amplify/` mirrors the Supabase schema — Area /
+Audit note (2026-12-16): `amplify/` mirrors the Supabase schema, Area /
 Clinic / OpeningHours public API-key read, owner-only admin update
 (`adminOwner`, field-hidden from the public key; confirm the exact Cognito
 owner-claim format in the sandbox before seeding admins), QueueReport /
@@ -195,7 +195,7 @@ Demo data / Not for emergencies, security headers, and the manifest).
 `npm audit --audit-level=high` is a separate, non-required job: a new
 transitive advisory is real information but not a regression in the commit
 under test, and blocking the build on it teaches people to ignore red CI.
-It still fails loudly — fix it deliberately.
+It still fails loudly, fix it deliberately.
 
 ## Remaining blockers, plainly
 
@@ -207,3 +207,38 @@ It still fails loudly — fix it deliberately.
 - Product decision: offline timestamp clamp vs. original age
   (`docs/SECURITY.md`).
 - Nothing above blocks the demo: the bundled dataset is the default path.
+
+## Backend hardening, 2026-12-16 (code only, still not live)
+
+- Row validation is shared by both backends in `src/lib/backend-core.ts` and
+  fails closed. A bad timestamp is dropped instead of becoming a fresh
+  community report, a missing demo flag is never read as a real clinic, and
+  a partial opening week, unknown area or impossible coordinate drops the
+  clinic. Secret and legacy service role keys are refused in the browser.
+- `supabase/migrations/20261216120000_backend_hardening.sql` is additive:
+  two indexes, a clinic shape trigger (distinct services, temporary closure
+  at most 30 days), NOT VALID timestamp checks, security barrier views, and
+  trigger helpers revoked from the API. No policy or grant is widened and
+  no row is deleted or relabelled.
+- CI now runs the real migrations, seed and `supabase/tests/backend.sql` on
+  throwaway Postgres: counts, demo labels, guarded RPCs, rate limits, anon
+  denials, thin admin. The same files passed locally on throwaway Postgres
+  before this note was written. That is not a live Supabase connection.
+- The Amplify adapter exists in code and is explicit opt in only:
+  `NEXT_PUBLIC_BACKEND=amplify` plus the GraphQL URL and public API key.
+  Any failure keeps the labelled demo fallback. The report guard claims a
+  rate lock row and writes the signal in one DynamoDB transaction, Cognito
+  self sign-up is off in code, and `amplify.yml` builds hosting only, with
+  no backend phase, so connecting hosting creates no AWS resources.
+- Still unverified and still Kelvin or provider steps: AWS registration is
+  paused for Kelvin, no sandbox deploy has run, generated GraphQL names and
+  the Cognito owner claim need one real sandbox check, no Supabase project
+  is connected, and the offline timestamp clamp remains a product decision.
+  Community reported, never a live queue. No diagnosis or triage. The slip
+  is not an appointment.
+- Dependency state after this pass: `@aws-sdk/client-dynamodb` and
+  `@aws-sdk/lib-dynamodb` are installed and the report guard typechecks
+  against the real SDK in CI. `@aws-amplify/backend` and its CLI are still
+  not dependencies. A local install timed out in this network, so nothing
+  half installed was kept and the Amplify schema remains not typechecked
+  against the real backend package.

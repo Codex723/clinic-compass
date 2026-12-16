@@ -1,4 +1,4 @@
-# Clinic Compass — Security and privacy
+# Clinic Compass: Security and privacy
 
 Plain status first: the app collects almost nothing, the backends below are
 written and reviewed but **not yet deployed or penetration-tested**, and this
@@ -20,19 +20,19 @@ file lists what remains. Nothing here claims "fully secure".
 
 ## Threats that actually matter here
 
-1. **Queue spam / gaming** — someone floods "very long" for a rival clinic.
-2. **Hash or admin-identifier leakage** — turning a rate-limit token into a
+1. **Queue spam / gaming**: someone floods "very long" for a rival clinic.
+2. **Hash or admin-identifier leakage**: turning a rate-limit token into a
    tracking id.
 3. **Admin takeover of another clinic** (IDOR / mass assignment).
-4. **Fake freshness** — spoofed timestamps or client-minted `SEED` reports.
+4. **Fake freshness**: spoofed timestamps or client-minted `SEED` reports.
 5. **Secrets in git or the client bundle.**
-6. **Stale data misleading someone ill** — handled in product, not just code:
+6. **Stale data misleading someone ill**: handled in product, not just code:
    freshness everywhere, "Queue unknown", demo labels, emergency disclaimer.
 
 ## Controls, by layer
 
 ### Client (`src/lib/data.ts`, `src/lib/security.ts`)
-Convenience only — a hostile client can bypass all of it, and the server
+Convenience only, a hostile client can bypass all of it, and the server
 assumes it did. Only the public Supabase anon key is ever used; no
 service-role key or secret exists in the repo, `.env.example`, or any
 `NEXT_PUBLIC_*` variable. Supabase URL must be HTTPS. 6-second timeouts, and
@@ -53,8 +53,8 @@ instead of an error screen. Security headers/CSP live in `next.config.ts`
   label, coordinates, inserts, or deletes. `WITH CHECK` re-tests the id, so
   a row cannot be moved into another clinic.
 - Public report reads are owner-run views (`public_queue_reports`,
-  `public_closure_flags`) with a fixed safe projection — no
-  `device_token_hash` column exists in them — limited to the 4 h / 3 h
+  `public_closure_flags`) with a fixed safe projection, no
+  `device_token_hash` column exists in them, limited to the 4 h / 3 h
   windows ranking uses. Supabase's linter flags definer views generally;
   here that is the point, and the projection is why it is safe.
 - Writes only through `submit_queue_report` / `submit_closure_flag`
@@ -63,7 +63,7 @@ instead of an error screen. Security headers/CSP live in `next.config.ts`
   ±10 minutes, `source` set server-side so `SEED` cannot be minted, and an
   advisory transaction lock per device+clinic so parallel requests cannot
   both pass the rate limit (1 report/device/clinic/30 min, 1 closure
-  flag/device/clinic/3 h — which also makes "two flags" provably two
+  flag/device/clinic/3 h, which also makes "two flags" provably two
   distinct devices). Expected rejections return stable codes, not internal
   errors.
 - `cleanup_expired_signals()` deletes signals after 7 days; only
@@ -76,11 +76,11 @@ instead of an error screen. Security headers/CSP live in `next.config.ts`
 Same shape, AppSync/DynamoDB edition. Public API key reads areas/clinics/
 hours only; `adminOwner` has a field-level rule so the API key cannot read
 admin identifiers; owner rules limit updates to the admin's own clinic/hours.
-`QueueReport`/`ClosureFlag` have **no client authorization at all** — writes
+`QueueReport`/`ClosureFlag` have **no client authorization at all**: writes
 go through the `report-guard` Lambda (same validation, clamp, source and
 rate-limit rules), reads through its safe `recentSignals` projection. The
 guard's IAM grants are named actions (`GetItem` on clinics;
-`Scan`/`Query`/`PutItem` on signals) — no delete, no areas/hours/auth.
+`Scan`/`Query`/`PutItem` on signals), no delete, no areas/hours/auth.
 DynamoDB TTL (7 days) is set on the CloudFormation tables in
 `amplify/backend.ts`. Cognito is admins-only, email only, one group.
 
@@ -96,21 +96,22 @@ DynamoDB TTL (7 days) is set on the CloudFormation tables in
   synced after hours offline lands at now−10 min and looks fresher than it
   is. Product decision needed: keep the strict clamp, or allow past
   timestamps up to 4 hours (future still +10 min) and accept that a spoofer
-  can backdate — backdating only ever *reduces* a report's decay weight, so
+  can backdate, backdating only ever *reduces* a report's decay weight, so
   the second option is probably safe and more honest. Not changed silently.
 - **Device tokens are resettable.** Clearing storage or using another
   browser mints a new device, so rate limits slow abuse, they do not stop a
   determined person. Bands, 45-minute decay, 4-hour window, confidence
   weighting and the two-device closure rule are the real mitigations. No
-  fingerprinting was added — that would cost more privacy than it buys.
-- **DynamoDB rate-limit race:** no advisory lock, so two truly parallel
-  requests from one device can both pass. The Supabase version cannot.
-  Fix if it ever matters: conditional write on a device+clinic guard item.
+  fingerprinting was added, that would cost more privacy than it buys.
+- **DynamoDB rate-limit race:** fixed in code on 2026-12-16. The guard
+  claims a device, clinic and kind lock row conditionally in the same
+  transaction as the signal, so a parallel request writes nothing. It
+  still needs one real sandbox check, like the rest of Amplify.
 - **AppSync owner rules are row-level:** a clinic admin could edit more
   fields of their *own* clinic than the thin UI offers (Supabase prevents
   this with column grants). No other clinic is reachable either way.
-- **Cognito self-sign-up** must be turned off after first deploy
-  (AdminCreateUserOnly); `defineAuth` does not expose the switch.
+- **Cognito self-sign-up** is off in code (`amplify/backend.ts` sets
+  AdminCreateUserOnly on the user pool). Verify it in the first sandbox.
 - **API key expiry:** set to 90 days; rotate before judging ends. The bundled
   fallback covers a lapse, but live reports would stop.
 - **No CAPTCHA/WAF/rate limit by IP.** Deliberate at hackathon scale and for
@@ -125,5 +126,5 @@ DynamoDB TTL (7 days) is set on the CloudFormation tables in
 local Supabase/Amplify state. CI uses no secrets and read-only permissions;
 the build and smoke test must pass with zero backend configuration. Before
 publishing the repo, run a secret scan (e.g. `gitleaks detect`) and check
-`git log -p` for anything that should never have been committed — a clean
+`git log -p` for anything that should never have been committed, a clean
 working tree is not proof.
