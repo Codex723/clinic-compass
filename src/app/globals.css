@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Clinic Compass design system (supplied Stitch UI, 2026-12-16):
+   precision civic instrument / transit departure board. Flat opaque
+   surfaces, crisp 1-2px borders, no gradients, no drop shadows, no blur.
+   Token names and values are taken verbatim from
+   clinic_compass_design_system.md so the code reads like the design. */
+@theme {
+  --color-primary: #06332B;
+  --color-on-primary: #F7F3E8;
+  --color-ink-teal: #06332B;
+  --color-on-ink-teal: #F7F3E8;
+  --color-warm-paper: #F7F3E8;
+  --color-on-warm-paper: #06332B;
+  --color-signal-lime: #C8F169;
+  --color-on-signal-lime: #06332B;
+  --color-coral: #FF6B4A;
+  --color-on-coral: #06332B;
+  --color-amber: #F2B544;
+  --color-on-amber: #06332B;
+  --color-mist: #E3E7DC;
+  --color-on-mist: #06332B;
+  --color-muted-ink: #5C6B64;
+  --color-surface-card: #FFFFFF;
+  --color-on-surface-card: #06332B;
+  --color-border-subtle: #C8CFC2;
+  --color-coral-tint: #FFEDE9;
+  --color-amber-tint: #FFEED9;
+  --color-lime-tint: #EEF9D4;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-tap-min: 48px;
+
+  --font-headline: var(--font-space), "Space Grotesk", system-ui, sans-serif;
+  --font-metric: var(--font-space), "Space Grotesk", system-ui, sans-serif;
+  --font-body: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-label: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.3px;
+  --text-headline-md--font-weight: 700;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 24px;
+  --text-headline-sm--letter-spacing: -0.2px;
+  --text-headline-sm--font-weight: 600;
+  --text-metric-lg: 32px;
+  --text-metric-lg--line-height: 36px;
+  --text-metric-lg--letter-spacing: -0.5px;
+  --text-metric-lg--font-weight: 700;
+  --text-metric-md: 20px;
+  --text-metric-md--line-height: 24px;
+  --text-metric-md--letter-spacing: -0.2px;
+  --text-metric-md--font-weight: 700;
+  --text-metric-sm: 14px;
+  --text-metric-sm--line-height: 18px;
+  --text-metric-sm--letter-spacing: 0.2px;
+  --text-metric-sm--font-weight: 700;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 500;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 500;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 700;
+}
+
+html { background: #F7F3E8; }
+body {
+  background: #F7F3E8;
+  color: #06332B;
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+button, a, select, input { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+
+/* Mechanical tap feedback from the design system: 80ms, no springs. */
+.duration-tap-feedback { transition-duration: 80ms; transition-timing-function: ease-out; }
+
+/* Visible on warm paper and on ink-teal alike (focus ring, not decoration). */
+:focus-visible {
+  outline: 3px solid #C8F169;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #06332B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  nav, .no-print { display: none !important; }
+  body { background: white; }
+}
