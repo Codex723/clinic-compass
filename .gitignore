@@ -5,7 +5,7 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
-# Secrets and local env — .env.example is the only env file in git
+# Secrets and local env: .env.example is the only env file in git
 .env
 .env.*
 !.env.example
