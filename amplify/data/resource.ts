@@ -7,7 +7,7 @@ import { reportGuard } from '../functions/report-guard/resource';
  * Authorization intent, deny-by-default:
  *   - Area / Clinic / OpeningHours: public read (API key). Nothing else.
  *   - Clinic / OpeningHours update: only the Cognito owner in `adminOwner`.
- *     No client create or delete — clinics are seeded by the project owner.
+ *     No client create or delete, clinics are seeded by the project owner.
  *     (Residual: AppSync owner rules are row-level, so an admin could edit
  *     more fields of their OWN clinic than the thin UI offers. The Supabase
  *     preview enforces column-level grants; see docs/SECURITY.md.)
@@ -21,7 +21,7 @@ import { reportGuard } from '../functions/report-guard/resource';
  *
  * NOT sandbox-verified yet: @aws-amplify/backend is not installed in this
  * repo and no AWS account step has been taken (day-1 card go/no-go first).
- * First `npx ampx sandbox` may need small syntax fixes — see docs/BACKEND.md.
+ * First `npx ampx sandbox` may need small syntax fixes, see docs/BACKEND.md.
  */
 
 const schema = a.schema({
