@@ -48,3 +48,12 @@ export function projectReport(r: Record<string, unknown>) {
 }
 export const projectClosure = (c: Record<string, unknown>) =>
   ({ id: c.id, clinicId: c.clinicId, reportedAt: c.reportedAt });
+
+/** One lock row per device, clinic and kind. Claiming it conditionally in
+ *  the same DynamoDB transaction as the signal is what closes the parallel
+ *  request race a scan-then-put check cannot. Lock rows carry no
+ *  reportedAt, so signal windows and projections never see them. */
+export const rateLockId = (kind: 'queue' | 'closure', clinicId: string, deviceTokenHash: string) =>
+  `rate#${kind}#${clinicId}#${deviceTokenHash}`;
+export const rateLockExpiry = (kind: 'queue' | 'closure', now: Date) =>
+  Math.floor(now.getTime() / 1000) + rateWindowMinutes(kind) * 60;
