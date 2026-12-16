@@ -1,10 +1,10 @@
--- Clinic Compass demo seed — 6 areas, 18 FICTIONAL clinics.
+-- Clinic Compass demo seed: 6 areas, 18 FICTIONAL clinics.
 -- Generated from src/lib/seed.ts so the Supabase preview and the bundled
 -- offline fallback are the same data. Every clinic is is_demo = true and
--- named "— Demo"; none impersonates a real facility. Idempotent: safe to
+-- named "(Demo)"; none impersonates a real facility. Idempotent: safe to
 -- re-run. Re-running also refreshes the SEED queue reports to the same
 -- staggered ages relative to now() (6 min … 3 h, some clinics unknown),
--- which is what you want right before a demo — seeded reports age and fall
+-- which is what you want right before a demo, seeded reports age and fall
 -- out of the 4-hour window like real ones.
 -- Run as the project owner (SQL editor / supabase db push seed). The app's
 -- anon key cannot insert any of this, and can never create SEED reports.
@@ -19,24 +19,24 @@ insert into public.areas (id, name, lat, lng, sort_order) values
 on conflict (id) do update set name=excluded.name, lat=excluded.lat, lng=excluded.lng, sort_order=excluded.sort_order;
 
 insert into public.clinics (id, slug, name, area_id, services, address, landmark, phone, lat, lng, is_demo) values
-  ('clinic-1', 'gwarinpa-community-demo', 'Gwarinpa Community Clinic — Demo', 'gwarinpa', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'LAB'::public.service_code], '3rd Avenue, Gwarinpa', 'Beside the big mosque, second gate after the junction', '+234 800 000 0101', 9.109, 7.409, true),
-  ('clinic-2', 'sunrise-family-demo', 'Sunrise Family Clinic — Demo', 'gwarinpa', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'MATERNAL'::public.service_code], '1st Avenue, Gwarinpa', 'Opposite the blue water tank, before the filling station', null, 9.098, 7.392, true),
-  ('clinic-3', 'gwarinpa-dental-demo', 'Gwarinpa Dental Room — Demo', 'gwarinpa', array['DENTAL'::public.service_code, 'GENERAL'::public.service_code], '5th Avenue, Gwarinpa', 'Above the pharmacy at the estate gate', null, 9.114, 7.418, true),
-  ('clinic-4', 'kubwa-night-demo', 'Kubwa Night Clinic — Demo', 'kubwa', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'PHARMACY'::public.service_code], 'Phase 2, Kubwa', 'Two streets after the main market entrance', '+234 800 000 0102', 9.168, 7.329, true),
-  ('clinic-5', 'kubwa-maternal-demo', 'Kubwa Maternal Centre — Demo', 'kubwa', array['MATERNAL'::public.service_code, 'CHILD'::public.service_code, 'LAB'::public.service_code], 'Phase 3, Kubwa', 'Next to the yellow school fence', null, 9.158, 7.314, true),
-  ('clinic-6', 'kubwa-lab-demo', 'Kubwa Quick Lab — Demo', 'kubwa', array['LAB'::public.service_code, 'PHARMACY'::public.service_code], 'Arab Road, Kubwa', 'Ground floor, beside the bus stop kiosk', null, 9.172, 7.338, true),
-  ('clinic-7', 'nyanya-community-demo', 'Nyanya Community Clinic — Demo', 'nyanya', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'MATERNAL'::public.service_code], 'Nyanya Phase 1', 'After the bridge, first turning by the mango tree', '+234 800 000 0103', 9.03, 7.572, true),
-  ('clinic-8', 'nyanya-pharmacy-demo', 'Nyanya Care Pharmacy — Demo', 'nyanya', array['PHARMACY'::public.service_code, 'GENERAL'::public.service_code], 'Nyanya Market Road', 'Facing the market car park', null, 9.021, 7.559, true),
-  ('clinic-9', 'nyanya-dental-demo', 'Nyanya Dental Point — Demo', 'nyanya', array['DENTAL'::public.service_code, 'LAB'::public.service_code], 'Nyanya Phase 4', 'Beside the community hall steps', null, 9.036, 7.581, true),
-  ('clinic-10', 'wuse-central-demo', 'Wuse Central Clinic — Demo', 'wuse', array['GENERAL'::public.service_code, 'LAB'::public.service_code, 'PHARMACY'::public.service_code], 'Zone 4, Wuse', 'Behind the post office, green gate', '+234 800 000 0104', 9.07, 7.473, true),
-  ('clinic-11', 'wuse-child-demo', 'Wuse Child Health — Demo', 'wuse', array['CHILD'::public.service_code, 'GENERAL'::public.service_code], 'Zone 2, Wuse', 'Corner house with the lime-green sign', null, 9.062, 7.461, true),
-  ('clinic-12', 'wuse-maternal-demo', 'Wuse Maternal Clinic — Demo', 'wuse', array['MATERNAL'::public.service_code, 'LAB'::public.service_code], 'Zone 5, Wuse', 'Next to the small garden and taxi rank', null, 9.077, 7.482, true),
-  ('clinic-13', 'garki-night-demo', 'Garki Night Clinic — Demo', 'garki', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'LAB'::public.service_code], 'Area 3, Garki', 'Opposite the football pitch entrance', '+234 800 000 0105', 9.036, 7.494, true),
-  ('clinic-14', 'garki-dental-demo', 'Garki Dental Studio — Demo', 'garki', array['DENTAL'::public.service_code, 'GENERAL'::public.service_code], 'Area 8, Garki', 'First floor above the bookshop', null, 9.027, 7.484, true),
-  ('clinic-15', 'garki-pharmacy-demo', 'Garki Care Pharmacy — Demo', 'garki', array['PHARMACY'::public.service_code, 'LAB'::public.service_code], 'Area 1, Garki', 'Beside the roundabout newspaper stand', null, 9.041, 7.5, true),
-  ('clinic-16', 'lugbe-community-demo', 'Lugbe Community Clinic — Demo', 'lugbe', array['GENERAL'::public.service_code, 'MATERNAL'::public.service_code, 'CHILD'::public.service_code], 'Federal Housing, Lugbe', 'Second street after the primary school', '+234 800 000 0106', 8.983, 7.374, true),
-  ('clinic-17', 'lugbe-lab-demo', 'Lugbe Lab and Care — Demo', 'lugbe', array['LAB'::public.service_code, 'GENERAL'::public.service_code, 'PHARMACY'::public.service_code], 'Airport Road side, Lugbe', 'By the pedestrian bridge stairs', null, 8.973, 7.361, true),
-  ('clinic-18', 'lugbe-dental-demo', 'Lugbe Dental Room — Demo', 'lugbe', array['DENTAL'::public.service_code, 'CHILD'::public.service_code], 'Lugbe Phase 2', 'Next to the bakery with the red awning', null, 8.989, 7.383, true)
+  ('clinic-1', 'gwarinpa-community-demo', 'Gwarinpa Community Clinic (Demo)', 'gwarinpa', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'LAB'::public.service_code], '3rd Avenue, Gwarinpa', 'Beside the big mosque, second gate after the junction', '+234 800 000 0101', 9.109, 7.409, true),
+  ('clinic-2', 'sunrise-family-demo', 'Sunrise Family Clinic (Demo)', 'gwarinpa', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'MATERNAL'::public.service_code], '1st Avenue, Gwarinpa', 'Opposite the blue water tank, before the filling station', null, 9.098, 7.392, true),
+  ('clinic-3', 'gwarinpa-dental-demo', 'Gwarinpa Dental Room (Demo)', 'gwarinpa', array['DENTAL'::public.service_code, 'GENERAL'::public.service_code], '5th Avenue, Gwarinpa', 'Above the pharmacy at the estate gate', null, 9.114, 7.418, true),
+  ('clinic-4', 'kubwa-night-demo', 'Kubwa Night Clinic (Demo)', 'kubwa', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'PHARMACY'::public.service_code], 'Phase 2, Kubwa', 'Two streets after the main market entrance', '+234 800 000 0102', 9.168, 7.329, true),
+  ('clinic-5', 'kubwa-maternal-demo', 'Kubwa Maternal Centre (Demo)', 'kubwa', array['MATERNAL'::public.service_code, 'CHILD'::public.service_code, 'LAB'::public.service_code], 'Phase 3, Kubwa', 'Next to the yellow school fence', null, 9.158, 7.314, true),
+  ('clinic-6', 'kubwa-lab-demo', 'Kubwa Quick Lab (Demo)', 'kubwa', array['LAB'::public.service_code, 'PHARMACY'::public.service_code], 'Arab Road, Kubwa', 'Ground floor, beside the bus stop kiosk', null, 9.172, 7.338, true),
+  ('clinic-7', 'nyanya-community-demo', 'Nyanya Community Clinic (Demo)', 'nyanya', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'MATERNAL'::public.service_code], 'Nyanya Phase 1', 'After the bridge, first turning by the mango tree', '+234 800 000 0103', 9.03, 7.572, true),
+  ('clinic-8', 'nyanya-pharmacy-demo', 'Nyanya Care Pharmacy (Demo)', 'nyanya', array['PHARMACY'::public.service_code, 'GENERAL'::public.service_code], 'Nyanya Market Road', 'Facing the market car park', null, 9.021, 7.559, true),
+  ('clinic-9', 'nyanya-dental-demo', 'Nyanya Dental Point (Demo)', 'nyanya', array['DENTAL'::public.service_code, 'LAB'::public.service_code], 'Nyanya Phase 4', 'Beside the community hall steps', null, 9.036, 7.581, true),
+  ('clinic-10', 'wuse-central-demo', 'Wuse Central Clinic (Demo)', 'wuse', array['GENERAL'::public.service_code, 'LAB'::public.service_code, 'PHARMACY'::public.service_code], 'Zone 4, Wuse', 'Behind the post office, green gate', '+234 800 000 0104', 9.07, 7.473, true),
+  ('clinic-11', 'wuse-child-demo', 'Wuse Child Health (Demo)', 'wuse', array['CHILD'::public.service_code, 'GENERAL'::public.service_code], 'Zone 2, Wuse', 'Corner house with the lime-green sign', null, 9.062, 7.461, true),
+  ('clinic-12', 'wuse-maternal-demo', 'Wuse Maternal Clinic (Demo)', 'wuse', array['MATERNAL'::public.service_code, 'LAB'::public.service_code], 'Zone 5, Wuse', 'Next to the small garden and taxi rank', null, 9.077, 7.482, true),
+  ('clinic-13', 'garki-night-demo', 'Garki Night Clinic (Demo)', 'garki', array['GENERAL'::public.service_code, 'CHILD'::public.service_code, 'LAB'::public.service_code], 'Area 3, Garki', 'Opposite the football pitch entrance', '+234 800 000 0105', 9.036, 7.494, true),
+  ('clinic-14', 'garki-dental-demo', 'Garki Dental Studio (Demo)', 'garki', array['DENTAL'::public.service_code, 'GENERAL'::public.service_code], 'Area 8, Garki', 'First floor above the bookshop', null, 9.027, 7.484, true),
+  ('clinic-15', 'garki-pharmacy-demo', 'Garki Care Pharmacy (Demo)', 'garki', array['PHARMACY'::public.service_code, 'LAB'::public.service_code], 'Area 1, Garki', 'Beside the roundabout newspaper stand', null, 9.041, 7.5, true),
+  ('clinic-16', 'lugbe-community-demo', 'Lugbe Community Clinic (Demo)', 'lugbe', array['GENERAL'::public.service_code, 'MATERNAL'::public.service_code, 'CHILD'::public.service_code], 'Federal Housing, Lugbe', 'Second street after the primary school', '+234 800 000 0106', 8.983, 7.374, true),
+  ('clinic-17', 'lugbe-lab-demo', 'Lugbe Lab and Care (Demo)', 'lugbe', array['LAB'::public.service_code, 'GENERAL'::public.service_code, 'PHARMACY'::public.service_code], 'Airport Road side, Lugbe', 'By the pedestrian bridge stairs', null, 8.973, 7.361, true),
+  ('clinic-18', 'lugbe-dental-demo', 'Lugbe Dental Room (Demo)', 'lugbe', array['DENTAL'::public.service_code, 'CHILD'::public.service_code], 'Lugbe Phase 2', 'Next to the bakery with the red awning', null, 8.989, 7.383, true)
 on conflict (id) do update set slug=excluded.slug, name=excluded.name, area_id=excluded.area_id,
   services=excluded.services, address=excluded.address, landmark=excluded.landmark,
   phone=excluded.phone, lat=excluded.lat, lng=excluded.lng, is_demo=true;
