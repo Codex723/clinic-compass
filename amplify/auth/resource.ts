@@ -12,7 +12,7 @@ import { defineAuth } from '@aws-amplify/backend';
  *
  * NOTE (remaining account step, docs/BACKEND.md): after the first sandbox
  * deploy, turn OFF self-service sign-up on the user pool
- * (AdminCreateUserOnly) — defineAuth does not expose that switch, and an
+ * (AdminCreateUserOnly), defineAuth does not expose that switch, and an
  * open sign-up pool for an admin-only app is surface we do not need.
  */
 export const auth = defineAuth({
