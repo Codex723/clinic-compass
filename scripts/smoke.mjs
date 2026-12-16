@@ -1,6 +1,6 @@
 // Smoke test: boot the production build, fetch /, and check the core
 // promises are actually in the served HTML. Run after `npm run build`.
-// No backend env is needed on purpose — the bundled demo fallback must keep
+// No backend env is needed on purpose, the bundled demo fallback must keep
 // the core loop alive with zero configuration, and this proves it boots.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -51,9 +51,9 @@ try {
   const manifest = await fetch(base + '/manifest.webmanifest', { signal: AbortSignal.timeout(5_000) });
   if (!manifest.ok) throw new Error(`manifest returned ${manifest.status}`);
 
-  console.log(`smoke: OK — / 200 with ${required.join(' / ')}, security headers, manifest (${html.length} bytes HTML)`);
+  console.log(`smoke: OK, / 200 with ${required.join(' / ')}, security headers, manifest (${html.length} bytes HTML)`);
 } catch (error) {
-  console.error('smoke: FAIL —', error instanceof Error ? error.message : error);
+  console.error('smoke: FAIL:', error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
   stop();
