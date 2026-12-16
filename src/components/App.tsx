@@ -1,6 +1,6 @@
 'use client';
 /**
- * Clinic Compass UI — port of the supplied Stitch design (2026-12-16):
+ * Clinic Compass UI, port of the supplied Stitch design (2026-12-16):
  * a transit departure board / field compass for budget Android phones in
  * bright sunlight. Ink-teal on warm paper, flat bordered surfaces, no
  * gradients or shadows, Space Grotesk metrics, Inter body, 48px targets,
@@ -109,7 +109,7 @@ function Meter({ band, size = 'sm' }: { band: BandOrUnknown; size?: 'sm' | 'md' 
   );
 }
 
-/** Meter + word + report age, in the band's tint — the result-card badge. */
+/** Meter + word + report age, in the band's tint, the result-card badge. */
 function QueueBadge({ r, now }: { r: Ranked; now: Date }) {
   const unknown = r.queue.band === 'UNKNOWN';
   return (
@@ -199,7 +199,7 @@ export default function App() {
   // Server RPC still rate-limits and clamps timestamps; final rejections
   // are dropped so the queue cannot loop, transient failures stay queued.
   useEffect(() => {
-    if (!online || data.source !== 'supabase') return;
+    if (!online || data.source === 'demo') return;
     let cancelled = false;
     (async () => {
       const pending = await idbAll<QueueReport>('pending');
@@ -237,7 +237,7 @@ export default function App() {
     await idbPut('slips', s); setSlips((x) => [...x, s]); setSlip(s); go('slip');
   }
 
-  /* Report states, exactly as designed — but the words follow what really
+  /* Report states, exactly as designed, but the words follow what really
      happened. With no backend connected a report is saved on this phone
      and the local ranking moves; it is never claimed as "sent" or "live". */
   async function report(band: Band) {
@@ -255,10 +255,10 @@ export default function App() {
     const sent = online
       ? await submitQueueReport({ clinicId: r.clinicId, band: r.band, reportedAt: r.reportedAt, deviceTokenHash: hash })
       : { ok: false, queued: true, code: 'offline' };
-    if (sent.queued && data.source === 'supabase') { await idbPut('pending', r); setPendingCount((x) => x + 1); }
+    if (sent.queued && data.source !== 'demo') { await idbPut('pending', r); setPendingCount((x) => x + 1); }
     setLocalReports((x) => [...x, r]);
     if (sent.ok) setFeedback({ kind: 'sent', title: 'Thank you. The ranking just moved.', sub: `${current.clinic.name} now shows ${BAND_LABEL[band]} (just now).` });
-    else if (!online) setFeedback({ kind: 'offline', title: 'Saved on this phone.', sub: data.source === 'supabase' ? 'You can close this page. It counts in the ranking on this phone and will resend when you are back online.' : 'You can close this page. It counts in the ranking on this phone; no backend is connected in this demo.' });
+    else if (!online) setFeedback({ kind: 'offline', title: 'Saved on this phone.', sub: data.source !== 'demo' ? 'You can close this page. It counts in the ranking on this phone and will resend when you are back online.' : 'You can close this page. It counts in the ranking on this phone; no backend is connected in this demo.' });
     else setFeedback({ kind: 'device', title: 'Thank you. The ranking just moved.', sub: `Demo mode: your ${BAND_LABEL[band].toLowerCase()} report for ${current.clinic.name} is saved on this phone, not sent to a server.` });
     scrollTo({ top: 0 });
   }
@@ -278,7 +278,7 @@ export default function App() {
   function locate() {
     navigator.geolocation?.getCurrentPosition(
       (p) => { setOrigin({ lat: p.coords.latitude, lng: p.coords.longitude }); setNotice('Using your location for distance only. It is not stored.'); },
-      () => setNotice('Location is off. No problem — pick your area instead.'), { timeout: 6000 });
+      () => setNotice('Location is off. No problem, pick your area instead.'), { timeout: 6000 });
   }
 
   let body: React.ReactNode;
@@ -449,7 +449,7 @@ export default function App() {
         </section>
 
         <footer className="text-center pb-sm">
-          <p className="font-label text-label-sm text-muted-ink">Community-reported, and it can change. Not for emergencies. Demo clinic — not a real facility.</p>
+          <p className="font-label text-label-sm text-muted-ink">Community-reported, and it can change. Not for emergencies. Demo clinic, not a real facility.</p>
         </footer>
       </main>
       <div className="no-print fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-warm-paper border-t-2 border-ink-teal px-lg py-sm grid grid-cols-2 gap-sm z-30">
@@ -553,7 +553,7 @@ export default function App() {
               <div className="p-md bg-surface-card border-2 border-ink-teal rounded-[6px]">
                 {qr ? /* eslint-disable-next-line @next/next/no-img-element -- device-generated QR data URL, never a network image */
                   <img src={qr} alt={`QR code for visit slip ${slip.code}`} width={160} height={160} className="block h-[160px] w-[160px]" />
-                  : <p className="font-body text-body-md">QR unavailable — use the code below.</p>}
+                  : <p className="font-body text-body-md">QR unavailable, use the code below.</p>}
               </div>
               <div className="flex flex-col gap-xs">
                 <span className="font-label text-label-sm text-muted-ink uppercase">Short code</span>
@@ -660,15 +660,15 @@ export default function App() {
     const points: [string, string][] = [
       ['Best trip, not just nearest', 'We combine distance, a queue score that fades every 45 minutes, closing-soon risk and report confidence. Reports older than four hours do not count.'],
       ['Unknown means unknown', 'If nobody reported recently, we say so. We never invent a queue or fake exact minutes.'],
-      ['Demo data', data.source === 'supabase' ? 'Every clinic in this hackathon build is fictional and labelled. No real facility, patient, testimonial or metric is claimed. This session loaded the demo clinics and community reports from Supabase.' : 'Every clinic in this hackathon build is fictional and labelled. No real facility, patient, testimonial or metric is claimed. No backend answered this session, so the bundled demo dataset is what runs.'],
-      ['Private by default', 'No account for care seekers, no patient records, no health history. Slips stay on your device. Location is optional and not stored. Service categories only — never symptoms.'],
+      ['Demo data', data.source !== 'demo' ? `Every clinic in this hackathon build is fictional and labelled. No real facility, patient, testimonial or metric is claimed. This session loaded the demo clinics and community reports from ${data.source === 'amplify' ? 'AWS Amplify' : 'Supabase'}.` : 'Every clinic in this hackathon build is fictional and labelled. No real facility, patient, testimonial or metric is claimed. No backend answered this session, so the bundled demo dataset is what runs.'],
+      ['Private by default', 'No account for care seekers, no patient records, no health history. Slips stay on your device. Location is optional and not stored. Service categories only, never symptoms.'],
     ];
     body = (<>
       <BrandHeader onHome={() => go('home')} />
       <main className="flex-1 px-lg pt-lg pb-24 flex flex-col gap-lg">
         <div className="flex flex-col gap-xs">
           <h1 className="font-headline text-headline-lg text-ink-teal">Honest by design.</h1>
-          <p className="font-body text-body-md text-muted-ink">How Clinic Compass works — and what it does not do.</p>
+          <p className="font-body text-body-md text-muted-ink">How Clinic Compass works, and what it does not do.</p>
         </div>
         {points.map(([h, p]) => (
           <section key={h} className="bg-surface-card border-2 border-ink-teal rounded-md p-lg flex flex-col gap-xs">
@@ -692,7 +692,7 @@ export default function App() {
       <main className="flex-1 px-lg pt-md pb-24 flex flex-col gap-md">
         {!online && (
           <p role="status" className="bg-amber-tint border-2 border-ink-teal rounded-[6px] p-md font-label text-label-md text-ink-teal">
-            You are offline. Saved {lagosTime(new Date(data.savedAt))} — may be out of date.
+            You are offline. Saved {lagosTime(new Date(data.savedAt))}, may be out of date.
           </p>
         )}
         {notice && <p role="status" className="bg-lime-tint border-2 border-ink-teal rounded-[6px] p-md font-label text-label-md text-ink-teal">{notice}</p>}
@@ -773,7 +773,7 @@ export default function App() {
               </span>
               <span className="font-body text-body-md text-ink-teal">{r.clinic.landmark}</span>
               <span className="font-body text-body-sm text-muted-ink border-t border-border-subtle pt-sm">
-                Ranked {i + 1} — {r.reason.charAt(0).toLowerCase() + r.reason.slice(1)}.
+                Ranked {i + 1}: {r.reason.charAt(0).toLowerCase() + r.reason.slice(1)}.
               </span>
             </button>
           )) : (
@@ -837,7 +837,7 @@ function Admin({ data, setData, onHome }: { data: Dataset; setData: (d: Dataset)
           <h1 className="font-headline text-headline-md text-ink-teal">Clinic Admin</h1>
           <p className="font-body text-body-md text-muted-ink">
             Local demo preview: changes stay in this browser session. Production admin requires an
-            authenticated clinic owner through Supabase Auth or Cognito — no fake login here.
+            authenticated clinic owner through Supabase Auth or Cognito, no fake login here.
           </p>
         </div>
         <div className="flex flex-col gap-xs">
