@@ -9,9 +9,12 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "typecheck:guard": "tsc amplify/functions/report-guard/handler.ts --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck --types node"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1191.0",
+    "@aws-sdk/lib-dynamodb": "^3.1191.0",
     "@supabase/supabase-js": "^2.57.4",
     "next": "16.5.1",
     "qrcode": "^1.5.4",

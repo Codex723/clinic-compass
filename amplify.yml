@@ -1,0 +1,22 @@
+# Amplify hosting build, in code so the console is never the only copy.
+# Backend deploy stays a deliberate owner step: no backend phase runs here,
+# so connecting hosting can never create AWS resources by surprise.
+# Public backend variables are set in the Amplify console by the owner.
+# The app needs none of them to build, and falls back to labelled demo data.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
