@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
 
-# Least privilege: CI reads the repo and nothing else. No secrets are used —
+# Least privilege: CI reads the repo and nothing else. No secrets are used;
 # the build and smoke test must pass with zero backend configuration, which
 # is also the proof that the bundled demo fallback keeps the core loop alive.
 permissions:
@@ -29,6 +29,8 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Report guard typecheck (real AWS SDK types)
+        run: npm run typecheck:guard
       - name: Lint
         run: npm run lint
       - name: Unit tests
@@ -37,6 +39,37 @@ jobs:
         run: npm run build
       - name: Smoke test the built app
         run: npm run smoke
+
+  # The real Supabase migrations, seed and assertions on throwaway
+  # Postgres: RLS, grants, guarded RPCs, rate limits, thin admin, demo
+  # labels. ci-setup.sql only stands in for roles Supabase provides.
+  supabase-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: clinic_compass_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations, seed, assertions, seed again
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGDATABASE: clinic_compass_ci
+        run: |
+          set -euo pipefail
+          for f in supabase/tests/ci-setup.sql supabase/migrations/*.sql supabase/seed.sql supabase/tests/backend.sql supabase/seed.sql; do
+            echo "== $f"
+            psql -v ON_ERROR_STOP=1 -f "$f"
+          done
+          psql -v ON_ERROR_STOP=1 -Atc "select case when count(*) = 0 then 'demo labels intact' else 'UNLABELLED' end from public.clinics where not is_demo" | grep -x 'demo labels intact'
 
   # Dependency audit is its own job on purpose. A newly published advisory in
   # a transitive dependency is real information, but it is not a regression
