@@ -1,7 +1,7 @@
-# Clinic Compass — running costs
+# Clinic Compass: running costs
 
 > **Assumptions to verify. Not a quote, not a bill, not a guarantee.**
-> Every number and every "$0" below is a working assumption made before deployment, based on the product pack researched on 2026-12-15. Free-tier terms, eligibility, allowances, and payment-card requirements change and vary by account, region, and plan. Kelvin must check the current terms in his own AWS account (and Supabase account, for the preview path) before deploying anything, and replace this file's assumptions with observed billing once a real deployment exists. If an assumption turns out to be wrong, stop and correct this file — do not deploy and hope.
+> Every number and every "$0" below is a working assumption made before deployment, based on the product pack researched on 2026-12-15. Free-tier terms, eligibility, allowances, and payment-card requirements change and vary by account, region, and plan. Kelvin must check the current terms in his own AWS account (and Supabase account, for the preview path) before deploying anything, and replace this file's assumptions with observed billing once a real deployment exists. If an assumption turns out to be wrong, stop and correct this file, do not deploy and hope.
 
 ## What is being costed
 
@@ -23,8 +23,8 @@ Hackathon scale, as designed:
 | Cognito | $0/month | Admin users only, single digits | Current monthly-active-user allowance and which features (for example advanced security) are paid and must stay off |
 | Guard function | $0/month | Invocations far below any plausible free allowance | Current invocation/compute allowance and log retention costs |
 | Domain | $0 | Amplify default domain; no purchase | That the default domain is acceptable under the official hackathon rules |
-| Maps / geocoding | $0 | None used: coordinates, haversine distance, landmark text | Nothing — keep it that way |
-| SMS / email / push | $0 | None in scope | Nothing — keep it that way |
+| Maps / geocoding | $0 | None used: coordinates, haversine distance, landmark text | Nothing, keep it that way |
+| SMS / email / push | $0 | None in scope | Nothing, keep it that way |
 | QR generation | $0 | Client-side library, on the device | Nothing |
 | GitHub repo + CI | $0 assumed | Public repo, small CI runs | Current GitHub Actions allowances for the repo's visibility and account |
 | Supabase (preview path only) | $0 assumed | One small preview project, demo data only | Current Supabase free-plan limits, pausing behaviour, and whether a paused project would break anything being shown |
@@ -33,7 +33,7 @@ Hackathon scale, as designed:
 ## The go/no-go questions (Kelvin, in his own account)
 
 1. Does AWS account creation or Amplify use require a payment card? Zero capital is a real constraint; a card requirement may be a blocker, not a detail.
-2. Which free-tier plan/terms actually apply to the account, for how long, and what happens at the end of that period or when an allowance is exceeded — a charge, a throttle, or a shutdown?
+2. Which free-tier plan/terms actually apply to the account, for how long, and what happens at the end of that period or when an allowance is exceeded, a charge, a throttle, or a shutdown?
 3. Are billing alerts/budgets set up before the first deploy, at a threshold that would catch a surprise early?
 4. Is anything in the Amplify Gen 2 definitions provisioned by default that is not free-tier-safe (extra environments, paid auth features, long log retention, provisioned capacity)?
 5. For the Supabase preview: does the free plan pause inactive projects, and would that matter for anything being demonstrated?
@@ -43,7 +43,7 @@ No paid APIs, paid maps, purchased domain, RDS, or other service that risks char
 
 ## What would cost money first at scale
 
-Stated as reasoning, not pricing — real figures need current price pages and a real workload:
+Stated as reasoning, not pricing, real figures need current price pages and a real workload:
 
 1. **Hosting bandwidth and build minutes**, if real traffic replaces judge traffic. Low-data mode and a static shell push this day away; they do not remove it.
 2. **API requests and database reads/writes**, driven by queue reporting. Success looks like many small writes and many list reads; caching clinic data on the device helps, reports are the irreducible part.
