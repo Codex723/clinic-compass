@@ -29,7 +29,7 @@ guard.addEnvironment('CLOSURE_FLAG_TABLE', tables.ClosureFlag.tableName);
 // Named actions, not grantReadWriteData (which would include DeleteItem).
 tables.Clinic.grant(guard.resources.lambda, 'dynamodb:GetItem');
 for (const signals of [tables.QueueReport, tables.ClosureFlag]) {
-  signals.grant(guard.resources.lambda, 'dynamodb:Scan', 'dynamodb:Query', 'dynamodb:PutItem');
+  signals.grant(guard.resources.lambda, 'dynamodb:Scan', 'dynamodb:Query', 'dynamodb:PutItem', 'dynamodb:TransactWriteItems');
 }
 
 // 7-day TTL on signals. The guard stamps `ttl` (epoch seconds) on every row;
@@ -38,3 +38,10 @@ for (const table of [tables.QueueReport, tables.ClosureFlag]) {
   const cfn = table.node.defaultChild as CfnTable;
   cfn.timeToLiveSpecification = { attributeName: 'ttl', enabled: true };
 }
+
+// Admins are created by the owner only. defineAuth does not expose the
+// switch, so set it on the user pool itself instead of leaving self
+// sign-up open until somebody remembers a console step.
+backend.auth.resources.cfnResources.cfnUserPool.adminCreateUserConfig = {
+  allowAdminCreateUserOnly: true,
+};
