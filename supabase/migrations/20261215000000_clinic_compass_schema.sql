@@ -1,4 +1,4 @@
--- Clinic Compass — Supabase (Postgres) schema for the preview backend.
+-- Clinic Compass: Supabase (Postgres) schema for the preview backend.
 --
 -- Design rules, from product/DATABASE.md:
 --   * No patient data, no visit slips, no care-need stored against an
@@ -208,7 +208,7 @@ create or replace view public.public_closure_flags as
   where reported_at >= now() - interval '3 hours'
     and reported_at <= now() + interval '10 minutes';
 -- The closure RPC allows one flag per device/clinic/3h, so two rows for a
--- clinic in this view are necessarily two distinct devices — the demotion
+-- clinic in this view are necessarily two distinct devices, the demotion
 -- rule works without ever exposing a hash.
 
 -- ------------------------------------------------------------ guarded RPCs
