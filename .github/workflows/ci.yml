@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: CI reads the repo and nothing else. No secrets are used —
+# the build and smoke test must pass with zero backend configuration, which
+# is also the proof that the bundled demo fallback keeps the core loop alive.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (lockfile exact)
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Production build (no backend env)
+        run: npm run build
+      - name: Smoke test the built app
+        run: npm run smoke
+
+  # Dependency audit is its own job on purpose. A newly published advisory in
+  # a transitive dependency is real information, but it is not a regression
+  # in the commit being tested, and making it block `verify` teaches people
+  # to ignore red CI. So: it runs every time, fails loudly at high+, and is
+  # not a required check for the build. Fix it deliberately, do not race it.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (lockfile exact)
+        run: npm ci
+      - name: npm audit (high and above)
+        run: npm audit --audit-level=high
